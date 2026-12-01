@@ -3,7 +3,7 @@ package mlearning.usecase.build;
 import mlearning.usecase.OutputBoundary;
 import java.util.List;
 
-/** Input boundary for US2. The ordered list defines the connections. */
+/** Input boundary for US2. */
 public interface BuildNetwork {
     record LayerData(String type, int neurons, String activation) { }
     record Input(List<LayerData> layers) { }

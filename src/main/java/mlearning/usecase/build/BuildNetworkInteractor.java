@@ -5,7 +5,7 @@ import mlearning.usecase.OutputBoundary;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Applies the network's rules without knowing how blocks are rendered. */
+/** Applies the network's rules */
 public final class BuildNetworkInteractor implements BuildNetwork {
     private final LearningProject project;
 
