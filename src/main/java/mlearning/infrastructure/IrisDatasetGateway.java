@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Downloads and validates the pinned Iris dataset from the public OpenML API. */
+/** Curated Iris adapter: bundled UCI CSV, or explicit live OpenML v1 download. */
 public final class IrisDatasetGateway implements DatasetGateway {
     private static final URI METADATA = URI.create("https://www.openml.org/api/v1/json/data/61");
     private static final URI DOWNLOAD = URI.create("https://openml.org/data/v1/download/61/iris.arff");
@@ -28,14 +28,22 @@ public final class IrisDatasetGateway implements DatasetGateway {
     @Override public Dataset load(String source) {
         try {
             return switch (source == null ? "" : source) {
+                case "bundled" -> loadBundled();
                 case "openml" -> loadOpenMl();
-                default -> throw new IllegalArgumentException("Choose openml as the dataset source.");
+                default -> throw new IllegalArgumentException("Choose bundled or openml as the dataset source.");
             };
         } catch (IOException exception) {
-            throw new AccessException("Could not load Iris from " + source + ". Check your connection and retry.", exception);
+            throw new AccessException("Could not load Iris from " + source + ". Retry or explicitly choose the bundled dataset.", exception);
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new AccessException("Dataset retrieval was interrupted. Please retry.", exception);
+        }
+    }
+
+    private Dataset loadBundled() throws IOException {
+        try (InputStream stream = getClass().getResourceAsStream("/data/iris.csv")) {
+            if (stream == null) { throw new IOException("Bundled Iris resource is missing."); }
+            return parse(new String(stream.readAllBytes(), StandardCharsets.UTF_8), "Bundled UCI Iris", false);
         }
     }
 
@@ -46,7 +54,7 @@ public final class IrisDatasetGateway implements DatasetGateway {
             throw new IOException("Unexpected OpenML dataset version.");
         }
         // Pinned URL, never an arbitrary URL supplied by a request or metadata response.
-        return parse(fetch(DOWNLOAD));
+        return parse(fetch(DOWNLOAD), "OpenML Iris #61 · version 1 (live)", true);
     }
 
     private String fetch(URI uri) throws IOException, InterruptedException {
@@ -61,11 +69,11 @@ public final class IrisDatasetGateway implements DatasetGateway {
         }
     }
 
-    /** Parses only the pinned five-column Iris ARFF schema. */
-    private static Dataset parse(String text) throws IOException {
+    /** Parses only the pinned five-column Iris schema, not arbitrary CSV/ARFF uploads. */
+    static Dataset parse(String text, String source, boolean arff) throws IOException {
         List<double[]> rows = new ArrayList<>();
         List<Integer> targets = new ArrayList<>();
-        boolean data = false;
+        boolean data = !arff;
         try {
             for (String line : text.split("\\R")) {
                 line = line.trim();
@@ -89,7 +97,7 @@ public final class IrisDatasetGateway implements DatasetGateway {
                     throw new IllegalArgumentException("Expected 50 examples of each Iris class.");
                 }
             }
-            return new Dataset("Iris", "OpenML Iris #61 - version 1 (live)", FEATURES, LABELS, rows.toArray(double[][]::new),
+            return new Dataset("Iris", source, FEATURES, LABELS, rows.toArray(double[][]::new),
                     targets.stream().mapToInt(Integer::intValue).toArray());
         } catch (IllegalArgumentException exception) {
             throw new IOException("Invalid Iris dataset: " + exception.getMessage(), exception);
