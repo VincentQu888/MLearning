@@ -182,9 +182,20 @@ Connections follow the ordered block sequence; arbitrary disconnected edges and 
 
 ---
 
+## Run the Desktop App
+
+Requires JDK 17+ and Maven 3.9+ on your PATH.
+
+```sh
+mvn clean verify
+java -jar target/mlearning.jar
+```
+
+On Windows, `Start-MLearning.bat` builds and opens the app. The bundled Iris dataset works offline; OpenML retrieval requires an internet connection. Work is held in memory and is discarded when the app closes.
+
 ## Minimal Viable Product (MVP)
 
-The MVP workflow is **prepare a dataset → build a network → train and evaluate → try a prediction**. The draft prototype implements these four use cases.
+The MVP workflow is **prepare a dataset → build a network → train and evaluate → try a prediction**. The desktop prototype implements these four use cases.
 
 | Team Member | MVP Use Case |
 |-------------|--------------|
