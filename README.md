@@ -10,7 +10,7 @@
 **Course:** CSC207  
 **Project name:** MLearning (working title)  
 **Use-case leads:** 
-1, 3 - Milos Kicic
+1, 3, 5 - Milos Kicic
 2, 4 - Vincent Qu
 
 ---
@@ -161,7 +161,7 @@ Connections follow the ordered block sequence; arbitrary disconnected edges and 
 
 **Related story:** User Story 5  
 **Priority:** Future extension; not part of the MVP  
-**Lead:** To be assigned if scheduled  
+**Lead:** Milos Kicic
 **Primary actor:** Learner  
 **Preconditions:** An active project exists for saving, or a saved project file is available for reopening.  
 **Trigger:** The learner chooses to save or reopen a project.
