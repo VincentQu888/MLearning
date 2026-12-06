@@ -4,6 +4,17 @@ import java.util.HashSet;
 import java.util.List;
 
 public final class Dataset {
+    /** The curated source key and ordered feature columns, independent of the loaded rows. */
+    public record Selection(String source, List<Integer> features) {
+        public Selection {
+            if (source == null || source.isBlank()) throw new IllegalArgumentException("Choose a dataset source.");
+            if (features == null || features.stream().anyMatch(java.util.Objects::isNull)) {
+                throw new IllegalArgumentException("Select valid input features.");
+            }
+            features = List.copyOf(features);
+        }
+    }
+
     private final String name;
     private final String source;
     private final List<String> features;
