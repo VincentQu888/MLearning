@@ -2,6 +2,7 @@ package mlearning.desktop;
 
 import mlearning.adapter.LearningController;
 import mlearning.adapter.LearningViewModel;
+import mlearning.usecase.experiment.ExperimentFiles;
 import mlearning.usecase.train.TrainNetwork;
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
@@ -21,6 +22,7 @@ final class TrainingPanel extends JPanel {
     private final LossChart chart = new LossChart();
     private final JTable table = new JTable();
     private TrainNetwork.Output rendered;
+    private ExperimentFiles.Reopened renderedExperiment;
 
     TrainingPanel(LearningViewModel model, LearningController controller, SwingTaskRunner tasks) {
         super(new BorderLayout(8, 12)); this.model = model;
@@ -30,13 +32,14 @@ final class TrainingPanel extends JPanel {
         JLabel epochLabel = new JLabel("Epochs (1-1000)"); epochLabel.setLabelFor(epochs);
         JLabel rateLabel = new JLabel("Learning rate"); rateLabel.setLabelFor(rate);
         epochs.setName("training-epochs"); rate.setName("training-rate");
+        rate.setEditor(new JSpinner.NumberEditor(rate, "0.0##################"));
         fields.add(epochLabel); fields.add(rateLabel); fields.add(epochs); fields.add(rate); top.add(fields);
         train.setName("train-model"); train.setMnemonic(KeyEvent.VK_T);
         train.addActionListener(event -> {
-            try { epochs.commitEdit(); rate.commitEdit(); }
-            catch (java.text.ParseException exception) { model.fail("Enter valid epochs (1-1000) and a learning rate (0.001-0.1)."); return; }
-            int count = ((Number) epochs.getValue()).intValue(); double learningRate = ((Number) rate.getValue()).doubleValue();
-            tasks.run("Training in Java... Results appear when the run completes.", () -> controller.train(count, learningRate));
+            TrainNetwork.Input settings = readSettings();
+            if (settings == null) return;
+            tasks.run("Training in Java... Results appear when the run completes.",
+                    () -> controller.train(settings.epochs(), settings.learningRate()));
         });
         top.add(Box.createVerticalStrut(10)); top.add(train); top.add(Box.createVerticalStrut(18));
         accuracy.setName("held-out-accuracy"); accuracy.setFont(accuracy.getFont().deriveFont(Font.BOLD, 18f));
@@ -52,7 +55,23 @@ final class TrainingPanel extends JPanel {
         model.addListener(event -> refresh()); refresh();
     }
 
+    TrainNetwork.Input readSettings() {
+        try { epochs.commitEdit(); rate.commitEdit(); }
+        catch (java.text.ParseException exception) {
+            model.fail("Enter valid epochs (1-1000) and a learning rate (0.001-0.1).");
+            return null;
+        }
+        return new TrainNetwork.Input(((Number) epochs.getValue()).intValue(), ((Number) rate.getValue()).doubleValue());
+    }
+
     private void refresh() {
+        if (model.reopened() != renderedExperiment) {
+            renderedExperiment = model.reopened();
+            if (renderedExperiment != null) {
+                setSpinnerValue(epochs, renderedExperiment.settings().epochs());
+                setSpinnerValue(rate, renderedExperiment.settings().learningRate());
+            }
+        }
         train.setEnabled(model.canTrain());
         for (JSpinner spinner : new JSpinner[]{epochs, rate}) {
             spinner.setEnabled(model.canTrain()); ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setEnabled(model.canTrain());
@@ -77,5 +96,10 @@ final class TrainingPanel extends JPanel {
                 @Override public Object getValueAt(int row, int column) { return column == 0 ? row + 1 : String.format(Locale.ROOT, "%.6f", result.losses().get(row)); }
             });
         }
+    }
+
+    private static void setSpinnerValue(JSpinner spinner, Number value) {
+        spinner.setValue(value);
+        ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setValue(value);
     }
 }
