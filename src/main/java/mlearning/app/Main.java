@@ -5,20 +5,20 @@ import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
-import mlearning.adapter.LearningController;
-import mlearning.adapter.LearningViewModel;
-import mlearning.desktop.LearningPanel;
-import mlearning.desktop.SwingAppearance;
-import mlearning.desktop.SwingTaskRunner;
-import mlearning.entity.LearningProject;
-import mlearning.infrastructure.IrisDatasetGateway;
-import mlearning.infrastructure.JsonExperimentStore;
-import mlearning.infrastructure.NeuralNetworkTrainer;
-import mlearning.usecase.build.BuildNetworkInteractor;
-import mlearning.usecase.experiment.ExperimentInteractor;
-import mlearning.usecase.predict.PredictClassInteractor;
-import mlearning.usecase.prepare.PrepareDatasetInteractor;
-import mlearning.usecase.train.TrainNetworkInteractor;
+import mlearning.data_access.IrisDatasetGateway;
+import mlearning.data_access.JsonExperimentStore;
+import mlearning.data_access.NeuralNetworkTrainer;
+import mlearning.entities.LearningProject;
+import mlearning.interface_adapter.LearningController;
+import mlearning.interface_adapter.LearningViewModel;
+import mlearning.use_case.build.BuildNetworkInteractor;
+import mlearning.use_case.experiment.ExperimentInteractor;
+import mlearning.use_case.predict.PredictClassInteractor;
+import mlearning.use_case.prepare.PrepareDatasetInteractor;
+import mlearning.use_case.train.TrainNetworkInteractor;
+import mlearning.views.LearningPanel;
+import mlearning.views.SwingAppearance;
+import mlearning.views.SwingTaskRunner;
 
 /**
  * Composition root: chooses concrete dependencies; the application has no web server or browser.
