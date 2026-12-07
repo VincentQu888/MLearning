@@ -1,10 +1,15 @@
 package mlearning.adapter;
 
-import mlearning.usecase.OutputBoundary;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
-/** Presents plain use-case data on an injected UI dispatcher; knows no Swing components. */
+import mlearning.usecase.OutputBoundary;
+
+/**
+ * Presents plain use-case data on an injected UI dispatcher; knows no Swing components.
+ *
+ * @param <T> type of the use-case result
+ */
 public final class CallbackPresenter<T> implements OutputBoundary<T> {
     private final Consumer<T> success;
     private final Consumer<String> failure;
@@ -16,6 +21,13 @@ public final class CallbackPresenter<T> implements OutputBoundary<T> {
         this.dispatcher = dispatcher;
     }
 
-    @Override public void present(T result) { dispatcher.execute(() -> success.accept(result)); }
-    @Override public void fail(String message) { dispatcher.execute(() -> failure.accept(message)); }
+    @Override
+    public void present(T result) {
+        dispatcher.execute(() -> success.accept(result));
+    }
+
+    @Override
+    public void fail(String message) {
+        dispatcher.execute(() -> failure.accept(message));
+    }
 }

@@ -1,7 +1,9 @@
 package mlearning.usecase.prepare;
 
-import mlearning.entity.*;
-import mlearning.usecase.*;
+import mlearning.entity.Dataset;
+import mlearning.entity.LearningProject;
+import mlearning.usecase.DatasetGateway;
+import mlearning.usecase.OutputBoundary;
 
 /** Retrieves and validates data before atomically replacing the current selection. */
 public final class PrepareDatasetInteractor implements PrepareDataset {
@@ -13,15 +15,25 @@ public final class PrepareDatasetInteractor implements PrepareDataset {
         this.gateway = gateway;
     }
 
-    @Override public void execute(Input input, OutputBoundary<Output> presenter) {
+    @Override
+    public void execute(Input input, OutputBoundary<Output> presenter) {
         try {
-            synchronized (project) { project.requireIdle(); }
-            Dataset.Selection selection = new Dataset.Selection(input.source(), input.features());
-            Dataset dataset = gateway.load(selection.source()).selectFeatures(selection.features());
-            Output output = Output.from(dataset);
-            synchronized (project) { project.selectDataset(dataset, selection); }
+            synchronized (project) {
+                project.requireIdle();
+            }
+            final Dataset.Selection selection =
+                    new Dataset.Selection(input.source(), input.features());
+            final Dataset dataset =
+                    gateway.load(selection.source()).selectFeatures(selection.features());
+            final Output output = Output.from(dataset);
+            synchronized (project) {
+                project.selectDataset(dataset, selection);
+            }
             presenter.present(output);
-        } catch (IllegalArgumentException | IllegalStateException | DatasetGateway.AccessException exception) {
+        }
+        catch (IllegalArgumentException
+                | IllegalStateException
+                | DatasetGateway.AccessException exception) {
             presenter.fail(exception.getMessage());
         }
     }
