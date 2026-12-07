@@ -1,6 +1,7 @@
 package mlearning.adapter;
 
 import mlearning.usecase.build.BuildNetwork;
+import mlearning.usecase.experiment.ExperimentFiles;
 import mlearning.usecase.predict.PredictClass;
 import mlearning.usecase.prepare.PrepareDataset;
 import mlearning.usecase.train.TrainNetwork;
@@ -15,6 +16,7 @@ public final class LearningViewModel {
     private List<BuildNetwork.LayerData> layers = List.of();
     private TrainNetwork.Output training;
     private PredictClass.Output prediction;
+    private ExperimentFiles.Reopened reopened;
     private boolean busy;
     private boolean datasetDirty;
     private boolean applied;
@@ -28,6 +30,7 @@ public final class LearningViewModel {
     public List<BuildNetwork.LayerData> layers() { return layers; }
     public TrainNetwork.Output training() { return training; }
     public PredictClass.Output prediction() { return prediction; }
+    public ExperimentFiles.Reopened reopened() { return reopened; }
     public boolean busy() { return busy; }
     public String status() { return status; }
     public String error() { return error; }
@@ -41,6 +44,7 @@ public final class LearningViewModel {
     public void fail(String message) { error = message; status = "Action did not complete. " + message; changed(); }
 
     public void datasetPrepared(PrepareDataset.Output result) {
+        reopened = null;
         dataset = result;
         datasetDirty = false;
         layers = List.of(new BuildNetwork.LayerData("INPUT", result.features().size(), "NONE"),
@@ -78,10 +82,26 @@ public final class LearningViewModel {
     }
 
     public void networkApplied(BuildNetwork.Output result) {
+        applyNetwork(result);
+        status = "Network applied. Ready to train.";
+        changed();
+    }
+
+    private void applyNetwork(BuildNetwork.Output result) {
         applied = true;
         invalidateTraining();
         networkSummary = result.layerCount() + " connected layers / " + result.parameters() + " trainable parameters";
-        status = "Network applied. Ready to train.";
+    }
+
+    public void experimentSaved(String message) { status = message; changed(); }
+
+    public void experimentReopened(ExperimentFiles.Reopened result) {
+        reopened = result;
+        dataset = result.dataset();
+        datasetDirty = false;
+        layers = result.layers();
+        applyNetwork(result.network());
+        status = "Experiment reopened. Train the network before prediction.";
         changed();
     }
 

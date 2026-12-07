@@ -12,6 +12,7 @@ import java.util.List;
 
 /** Dataset view: collects selections and renders source/sample output, never reads a file or API. */
 final class DatasetPanel extends JPanel {
+    private static final List<String> SOURCE_KEYS = List.of("bundled", "openml");
     private final LearningViewModel model;
     private final LearningController controller;
     private final SwingTaskRunner tasks;
@@ -21,6 +22,7 @@ final class DatasetPanel extends JPanel {
     private final JTextArea description = new JTextArea(5, 18);
     private final JTable sample = new JTable();
     private PrepareDataset.Output rendered;
+    private boolean restoringSource;
 
     DatasetPanel(LearningViewModel model, LearningController controller, SwingTaskRunner tasks) {
         super(new BorderLayout(8, 12));
@@ -42,7 +44,7 @@ final class DatasetPanel extends JPanel {
         inputs.add(Box.createVerticalStrut(15));
         prepare.setName("prepare-dataset"); prepare.setMnemonic(KeyEvent.VK_D);
         prepare.addActionListener(event -> prepare()); inputs.add(prepare);
-        source.addActionListener(event -> model.datasetSelectionChanged());
+        source.addActionListener(event -> { if (!restoringSource) model.datasetSelectionChanged(); });
         for (Component child : inputs.getComponents()) if (child instanceof JComponent component) component.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(inputs, BorderLayout.NORTH);
         description.setEditable(false); description.setLineWrap(true); description.setWrapStyleWord(true);
@@ -62,7 +64,7 @@ final class DatasetPanel extends JPanel {
     void prepare() {
         List<Integer> selected = new ArrayList<>();
         for (int i = 0; i < features.size(); i++) if (features.get(i).isSelected()) selected.add(i);
-        String selectedSource = source.getSelectedIndex() == 0 ? "bundled" : "openml";
+        String selectedSource = SOURCE_KEYS.get(source.getSelectedIndex());
         tasks.run("Preparing the dataset...", () -> controller.prepare(selectedSource, selected));
     }
 
@@ -72,6 +74,7 @@ final class DatasetPanel extends JPanel {
         PrepareDataset.Output data = model.dataset();
         if (data == null || data == rendered) return;
         rendered = data;
+        if (model.reopened() != null) restoreSelection(model.reopened().selection());
         description.setText(data.count() + " examples / " + data.classes().size() + " species\nSource: " + data.source()
                 + "\n\nSelect measurements on the left; the input block matches the selected features.");
         List<String> headers = new ArrayList<>(data.features()); headers.add("Species");
@@ -84,5 +87,12 @@ final class DatasetPanel extends JPanel {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
         for (int i = 0; i < sample.getColumnCount(); i++) sample.getColumnModel().getColumn(i).setPreferredWidth(120);
+    }
+
+    private void restoreSelection(PrepareDataset.Input selection) {
+        restoringSource = true;
+        try { source.setSelectedIndex(SOURCE_KEYS.indexOf(selection.source())); }
+        finally { restoringSource = false; }
+        for (int i = 0; i < features.size(); i++) features.get(i).setSelected(selection.features().contains(i));
     }
 }

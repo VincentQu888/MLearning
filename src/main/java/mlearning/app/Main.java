@@ -7,7 +7,9 @@ import mlearning.desktop.LearningPanel;
 import mlearning.desktop.SwingTaskRunner;
 import mlearning.desktop.SwingAppearance;
 import mlearning.infrastructure.IrisDatasetGateway;
+import mlearning.infrastructure.JsonExperimentStore;
 import mlearning.infrastructure.NeuralNetworkTrainer;
+import mlearning.usecase.experiment.ExperimentInteractor;
 import mlearning.usecase.prepare.PrepareDatasetInteractor;
 import mlearning.usecase.build.BuildNetworkInteractor;
 import mlearning.usecase.train.TrainNetworkInteractor;
@@ -35,10 +37,12 @@ public final class Main {
     public static LearningPanel createPanel() {
         LearningProject project = new LearningProject();
         LearningViewModel model = new LearningViewModel();
+        IrisDatasetGateway datasets = new IrisDatasetGateway();
         LearningController controller = new LearningController(
-                new PrepareDatasetInteractor(project, new IrisDatasetGateway()),
+                new PrepareDatasetInteractor(project, datasets),
                 new BuildNetworkInteractor(project), new TrainNetworkInteractor(project, new NeuralNetworkTrainer()),
-                new PredictClassInteractor(project), model, SwingUtilities::invokeLater);
+                new PredictClassInteractor(project), new ExperimentInteractor(project, datasets, new JsonExperimentStore()),
+                model, SwingUtilities::invokeLater);
         return new LearningPanel(model, controller, new SwingTaskRunner(model));
     }
 }

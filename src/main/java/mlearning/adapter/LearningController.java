@@ -2,6 +2,7 @@ package mlearning.adapter;
 
 import mlearning.usecase.prepare.PrepareDataset;
 import mlearning.usecase.build.BuildNetwork;
+import mlearning.usecase.experiment.ExperimentFiles;
 import mlearning.usecase.train.TrainNetwork;
 import mlearning.usecase.predict.PredictClass;
 import java.util.List;
@@ -13,15 +14,17 @@ public final class LearningController {
     private final BuildNetwork build;
     private final TrainNetwork train;
     private final PredictClass predict;
+    private final ExperimentFiles experiments;
     private final LearningViewModel model;
     private final Executor dispatcher;
 
     public LearningController(PrepareDataset prepare, BuildNetwork build, TrainNetwork train, PredictClass predict,
-                              LearningViewModel model, Executor dispatcher) {
+                              ExperimentFiles experiments, LearningViewModel model, Executor dispatcher) {
         this.prepare = prepare;
         this.build = build;
         this.train = train;
         this.predict = predict;
+        this.experiments = experiments;
         this.model = model;
         this.dispatcher = dispatcher;
     }
@@ -46,5 +49,14 @@ public final class LearningController {
     public void predict(List<Double> values) {
         predict.execute(new PredictClass.Input(List.copyOf(values)),
                 new CallbackPresenter<>(model::predictionCompleted, model::fail, dispatcher));
+    }
+
+    public void saveExperiment(String file, TrainNetwork.Input settings) {
+        experiments.save(new ExperimentFiles.SaveInput(file, settings),
+                new CallbackPresenter<>(model::experimentSaved, model::fail, dispatcher));
+    }
+
+    public void reopenExperiment(String file) {
+        experiments.reopen(file, new CallbackPresenter<>(model::experimentReopened, model::fail, dispatcher));
     }
 }

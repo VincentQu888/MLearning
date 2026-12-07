@@ -3,6 +3,7 @@ package mlearning.entity;
 /** One in-memory workspace. Use cases synchronize on this object for atomic changes. */
 public final class LearningProject {
     private Dataset dataset;
+    private Dataset.Selection datasetSelection;
     private ModelDefinition definition;
     private TrainedModel trainedModel;
     private boolean training;
@@ -20,6 +21,11 @@ public final class LearningProject {
         return dataset;
     }
 
+    public Dataset.Selection datasetSelection() {
+        dataset();
+        return datasetSelection;
+    }
+
     public ModelDefinition definition() {
         if (definition == null) {
             throw new IllegalStateException("Apply a valid network first.");
@@ -35,9 +41,10 @@ public final class LearningProject {
         return trainedModel;
     }
 
-    public void selectDataset(Dataset selected) {
+    public void selectDataset(Dataset selected, Dataset.Selection selection) {
         requireIdle();
         dataset = selected;
+        datasetSelection = selection;
         definition = null;
         trainedModel = null;
     }
