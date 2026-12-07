@@ -66,7 +66,7 @@ class TrainNetworkInteractorTest {
             Capture<TrainNetwork.Output> duplicate = new Capture<>();
             interactor.execute(new TrainNetwork.Input(2, 0.03), duplicate);
             assertTrue(duplicate.error.contains("progress"));
-            assertThrows(IllegalStateException.class, () -> project.selectDataset(dataset()));
+            assertThrows(IllegalStateException.class, () -> project.selectDataset(dataset(), project.datasetSelection()));
             assertThrows(IllegalStateException.class, project::trainedModel);
         } finally { release.countDown(); thread.join(3000); }
         assertFalse(thread.isAlive());

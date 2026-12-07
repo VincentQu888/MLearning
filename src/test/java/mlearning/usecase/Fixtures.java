@@ -16,7 +16,7 @@ public final class Fixtures {
 
     public static LearningProject readyProject() {
         LearningProject project = new LearningProject();
-        project.selectDataset(dataset());
+        project.selectDataset(dataset(), new Dataset.Selection("fake", List.of(0, 1)));
         project.define(new ModelDefinition(List.of(new Layer(Layer.Type.INPUT, 2, Layer.Activation.NONE),
                 new Layer(Layer.Type.OUTPUT, 2, Layer.Activation.SOFTMAX)), 2, 2));
         return project;

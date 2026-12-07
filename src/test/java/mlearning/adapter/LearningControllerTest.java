@@ -1,6 +1,8 @@
 package mlearning.adapter;
 
+import mlearning.usecase.OutputBoundary;
 import mlearning.usecase.build.BuildNetwork;
+import mlearning.usecase.experiment.ExperimentFiles;
 import mlearning.usecase.predict.PredictClass;
 import mlearning.usecase.prepare.PrepareDataset;
 import mlearning.usecase.train.TrainNetwork;
@@ -27,10 +29,25 @@ class LearningControllerTest {
             assertEquals(List.of(1.0, 2.0), input.values());
             output.present(new PredictClass.Output("a", List.of("a", "b"), List.of(0.9, 0.1)));
         };
-        LearningController controller = new LearningController(prepare, build, train, predict, model, Runnable::run);
+        TrainNetwork.Input settings = new TrainNetwork.Input(20, 0.03);
+        ExperimentFiles experiments = new ExperimentFiles() {
+            @Override public void save(SaveInput input, OutputBoundary<String> output) {
+                assertEquals(new SaveInput("experiment.json", settings), input);
+                output.present("Experiment saved.");
+            }
+            @Override public void reopen(String file, OutputBoundary<Reopened> output) {
+                assertEquals("invalid.json", file);
+                output.fail("Invalid experiment.");
+            }
+        };
+        LearningController controller = new LearningController(prepare, build, train, predict, experiments, model, Runnable::run);
         controller.prepare("bundled", List.of(0, 1)); controller.build(); controller.train(20, 0.03);
         controller.predict(List.of(1.0, 2.0));
         assertEquals("a", model.prediction().label());
+        controller.saveExperiment("experiment.json", settings);
+        assertEquals("Experiment saved.", model.status());
+        controller.reopenExperiment("invalid.json");
+        assertEquals("Invalid experiment.", model.error());
         assertTrue(model.canPredict());
     }
 
