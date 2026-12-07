@@ -3,22 +3,19 @@ package mlearning.interface_adapter;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
-import java.util.Locale;
 
 import mlearning.use_case.build.BuildNetwork;
 import mlearning.use_case.experiment.ExperimentFiles;
 import mlearning.use_case.predict.PredictClass;
 import mlearning.use_case.prepare.PrepareDataset;
-import mlearning.use_case.train.TrainNetwork;
 
 /** Observable presentation state, not a domain entity. The desktop dispatcher owns its thread. */
 public final class LearningViewModel {
     public static final int DEFAULT_HIDDEN_NEURONS = 8;
-    private static final int PERCENT_SCALE = 100;
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
     private PrepareDataset.Output dataset;
     private List<BuildNetwork.LayerData> layers = List.of();
-    private TrainNetwork.Output training;
+    private TrainingResult training;
     private PredictClass.Output prediction;
     private ExperimentFiles.Reopened reopened;
     private boolean busy;
@@ -64,7 +61,7 @@ public final class LearningViewModel {
      *
      * @return training results, or null if unavailable
      */
-    public TrainNetwork.Output training() {
+    public TrainingResult training() {
         return training;
     }
 
@@ -291,16 +288,13 @@ public final class LearningViewModel {
     /**
      * Displays the new training results and clears the previous prediction.
      *
-     * @param result metrics and split details
+     * @param result display-ready metrics and split details
+     * @param message completion status text
      */
-    public void trainingCompleted(TrainNetwork.Output result) {
+    void trainingCompleted(TrainingResult result, String message) {
         training = result;
         prediction = null;
-        status =
-                String.format(
-                        Locale.ROOT,
-                        "Training complete. Held-out accuracy: %.1f%%. Try a prediction.",
-                        result.accuracy() * PERCENT_SCALE);
+        status = message;
         changed();
     }
 
@@ -318,5 +312,19 @@ public final class LearningViewModel {
     private void invalidateTraining() {
         training = null;
         prediction = null;
+    }
+
+    /**
+     * Display text and chart points for one completed training run.
+     *
+     * @param accuracyText held-out accuracy label
+     * @param lossText final training loss label
+     * @param details training split and run details
+     * @param losses chart points in epoch order
+     * @param epochLossText formatted losses for the table in epoch order
+     */
+    public record TrainingResult(
+            String accuracyText, String lossText, String details,
+            List<Double> losses, List<String> epochLossText) {
     }
 }

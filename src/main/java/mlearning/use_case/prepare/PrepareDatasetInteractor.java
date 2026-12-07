@@ -25,7 +25,7 @@ public final class PrepareDatasetInteractor implements PrepareDataset {
                     new Dataset.Selection(input.source(), input.features());
             final Dataset dataset =
                     gateway.load(selection.source()).selectFeatures(selection.features());
-            final Output output = Output.from(dataset);
+            final Output output = DatasetSummary.from(dataset);
             synchronized (project) {
                 project.selectDataset(dataset, selection);
             }

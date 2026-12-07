@@ -6,7 +6,6 @@ import mlearning.entities.ModelDefinition;
 import mlearning.entities.TrainedModel;
 import mlearning.entities.TrainingSettings;
 import mlearning.use_case.OutputBoundary;
-import mlearning.use_case.TrainingEngine;
 
 /** Coordinates training via an injected engine; edits are rejected while it runs. */
 public final class TrainNetworkInteractor implements TrainNetwork {

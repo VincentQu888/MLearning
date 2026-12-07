@@ -48,7 +48,8 @@ class LearningViewModelTest {
         model.datasetPrepared(dataset());
         model.networkApplied(new BuildNetwork.Output(3, 22));
         assertTrue(model.canTrain());
-        model.trainingCompleted(new TrainNetwork.Output(List.of(0.5, 0.1), 0.9, 8, 2, 207));
+        new TrainingPresenter(model, Runnable::run)
+                .present(new TrainNetwork.Output(List.of(0.5, 0.1), 0.9, 8, 2, 207));
         model.predictionCompleted(
                 new PredictClass.Output("a", List.of("a", "b"), List.of(0.9, 0.1)));
         assertTrue(model.canPredict());

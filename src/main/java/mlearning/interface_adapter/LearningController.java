@@ -66,7 +66,7 @@ public final class LearningController {
         dispatcher.execute(model::trainingStarted);
         train.execute(
                 new TrainNetwork.Input(epochs, learningRate),
-                new CallbackPresenter<>(model::trainingCompleted, model::fail, dispatcher));
+                new TrainingPresenter(model, dispatcher));
     }
 
     /**
@@ -84,11 +84,12 @@ public final class LearningController {
      * Saves the active experiment configuration.
      *
      * @param file destination path
-     * @param settings current training settings
+     * @param epochs number of training passes
+     * @param learningRate optimizer step size
      */
-    public void saveExperiment(String file, TrainNetwork.Input settings) {
+    public void saveExperiment(String file, int epochs, double learningRate) {
         experiments.save(
-                new ExperimentFiles.SaveInput(file, settings),
+                new ExperimentFiles.SaveInput(file, new TrainNetwork.Input(epochs, learningRate)),
                 new CallbackPresenter<>(model::experimentSaved, model::fail, dispatcher));
     }
 

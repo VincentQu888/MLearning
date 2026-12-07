@@ -63,9 +63,13 @@ class LearningControllerTest {
         controller.prepare("bundled", List.of(0, 1));
         controller.build();
         controller.train(20, 0.03);
+        assertEquals("90.0% held-out accuracy", model.training().accuracyText());
+        assertEquals("Final training loss: 0.2000", model.training().lossText());
+        assertEquals(List.of("0.200000"), model.training().epochLossText());
+        assertTrue(model.training().details().contains("8 training / 2 held-out examples."));
         controller.predict(List.of(1.0, 2.0));
         assertEquals("a", model.prediction().label());
-        controller.saveExperiment("experiment.json", settings);
+        controller.saveExperiment("experiment.json", 20, 0.03);
         assertEquals("Experiment saved.", model.status());
         controller.reopenExperiment("invalid.json");
         assertEquals("Invalid experiment.", model.error());

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import mlearning.entities.LearningProject;
 import mlearning.use_case.train.TrainNetwork;
 import mlearning.use_case.train.TrainNetworkInteractor;
+import mlearning.use_case.train.TrainingEngine;
 
 class TrainNetworkInteractorTest {
     private TrainingEngine.Result result() {

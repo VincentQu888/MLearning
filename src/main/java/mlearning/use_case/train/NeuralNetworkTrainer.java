@@ -1,4 +1,4 @@
-package mlearning.data_access;
+package mlearning.use_case.train;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,7 +11,6 @@ import mlearning.entities.Layer;
 import mlearning.entities.ModelDefinition;
 import mlearning.entities.TrainedModel;
 import mlearning.entities.TrainingSettings;
-import mlearning.use_case.TrainingEngine;
 
 /**
  * Small real SGD/backpropagation implementation for the bounded classroom network. This adapter can

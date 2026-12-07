@@ -19,6 +19,7 @@ import java.util.function.Supplier;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JSpinner;
 import javax.swing.JTabbedPane;
@@ -33,7 +34,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import mlearning.data_access.IrisDatasetGateway;
 import mlearning.data_access.JsonExperimentStore;
-import mlearning.data_access.NeuralNetworkTrainer;
 import mlearning.entities.LearningProject;
 import mlearning.interface_adapter.LearningController;
 import mlearning.interface_adapter.LearningViewModel;
@@ -41,6 +41,7 @@ import mlearning.use_case.build.BuildNetworkInteractor;
 import mlearning.use_case.experiment.ExperimentInteractor;
 import mlearning.use_case.predict.PredictClassInteractor;
 import mlearning.use_case.prepare.PrepareDatasetInteractor;
+import mlearning.use_case.train.NeuralNetworkTrainer;
 import mlearning.use_case.train.TrainNetworkInteractor;
 
 /** Exercises native Swing components and the real Java application without needing a display. */
@@ -66,7 +67,8 @@ class LearningPanelTest {
         task("apply-network");
         task("train-model");
         SwingUtilities.invokeAndWait(() -> {
-            assertTrue(model.training().accuracy() >= 0.85);
+            final String accuracy = named("held-out-accuracy", JLabel.class).getText();
+            assertTrue(Double.parseDouble(accuracy.substring(0, accuracy.indexOf('%'))) >= 85.0, accuracy);
             assertEquals(250, named("epoch-losses", JTable.class).getRowCount());
             named("workflow-tabs", JTabbedPane.class).setSelectedIndex(1);
             assertTrue(named("predict-species", JButton.class).isEnabled());

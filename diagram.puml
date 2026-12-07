@@ -97,7 +97,7 @@ class mlearning.interface_adapter.LearningController {
 + void build()
 + void train(int,double)
 + void predict(List<Double>)
-+ void saveExperiment(String,TrainNetwork.Input)
++ void saveExperiment(String,int,double)
 + void reopenExperiment(String)
 }
 
@@ -119,11 +119,10 @@ class mlearning.data_access.JsonExperimentStore {
 
 class mlearning.interface_adapter.LearningViewModel {
 + {static} int DEFAULT_HIDDEN_NEURONS
-- {static} int PERCENT_SCALE
 - PropertyChangeSupport changes
 - PrepareDataset.Output dataset
 - List<BuildNetwork.LayerData> layers
-- TrainNetwork.Output training
+- TrainingResult training
 - PredictClass.Output prediction
 - ExperimentFiles.Reopened reopened
 - boolean busy
@@ -136,7 +135,7 @@ class mlearning.interface_adapter.LearningViewModel {
 - void changed()
 + PrepareDataset.Output dataset()
 + List<BuildNetwork.LayerData> layers()
-+ TrainNetwork.Output training()
++ TrainingResult training()
 + PredictClass.Output prediction()
 + ExperimentFiles.Reopened reopened()
 + boolean busy()
@@ -158,7 +157,7 @@ class mlearning.interface_adapter.LearningViewModel {
 + void experimentSaved(String)
 + void experimentReopened(ExperimentFiles.Reopened)
 + void trainingStarted()
-+ void trainingCompleted(TrainNetwork.Output)
+~ void trainingCompleted(TrainingResult,String)
 + void predictionCompleted(PredictClass.Output)
 - void invalidateTraining()
 }
@@ -287,7 +286,6 @@ class mlearning.views.NetworkPanel {
 - {static} int HORIZONTAL_GAP
 - {static} int VERTICAL_GAP
 - {static} int CONTROL_GAP
-- {static} int MAX_BLOCKS
 - LearningViewModel model
 - NetworkLayerList list
 - List<JButton> addButtons
@@ -391,7 +389,6 @@ class mlearning.use_case.prepare.PrepareDataset$Output {
 - List<String> classes
 - int count
 - List<Row> sample
-+ {static} Output from(Dataset)
 + int count()
 + List<String> classes()
 + String source()
@@ -423,13 +420,37 @@ class mlearning.interface_adapter.CallbackPresenter {
 }
 
 
+class mlearning.use_case.prepare.DatasetSummary {
++ {static} PrepareDataset.Output from(Dataset)
+}
+
+class mlearning.interface_adapter.TrainingPresenter {
+- {static} int PERCENT_SCALE
+- LearningViewModel model
+- Executor dispatcher
++ void present(TrainNetwork.Output)
++ void fail(String)
+}
+
+class mlearning.interface_adapter.LearningViewModel$TrainingResult {
++ String accuracyText()
++ String lossText()
++ String details()
++ List<Double> losses()
++ List<String> epochLossText()
+}
+
+class mlearning.views.TrainingPanel$Settings {
++ int epochs()
++ double learningRate()
+}
+
 class mlearning.views.TrainingPanel {
 - {static} int HORIZONTAL_GAP
 - {static} int PANEL_PADDING
 - {static} int SECTION_GAP
 - {static} int RESULT_GAP
 - {static} float RESULT_FONT_SIZE
-- {static} int PERCENT_SCALE
 - LearningViewModel model
 - JSpinner epochs
 - JSpinner rate
@@ -438,14 +459,14 @@ class mlearning.views.TrainingPanel {
 - JLabel loss
 - JTextArea details
 - TrainingHistory history
-- TrainNetwork.Output rendered
+- TrainingResult rendered
 - ExperimentFiles.Reopened renderedExperiment
 - JPanel createControls()
 - JPanel createSettingsFields()
 - void startTraining(LearningController,SwingTaskRunner)
-~ TrainNetwork.Input readSettings()
+~ Settings readSettings()
 - void refresh()
-- void showResult(TrainNetwork.Output)
+- void showResult(TrainingResult)
 - {static} void setSpinnerValue(JSpinner,Number)
 }
 
@@ -453,7 +474,7 @@ class mlearning.views.TrainingPanel {
 class mlearning.views.TrainingPanel$TrainingHistory {
 - LossChart chart
 - JTable table
-~ void showLosses(List<Double>)
+~ void showLosses(List<Double>,List<String>)
 }
 
 
@@ -491,11 +512,11 @@ class mlearning.views.LossChart {
 }
 
 
-interface mlearning.use_case.TrainingEngine {
+interface mlearning.use_case.train.TrainingEngine {
 ~ Result train(Dataset,ModelDefinition,TrainingSettings)
 }
 
-class mlearning.use_case.TrainingEngine$Result {
+class mlearning.use_case.train.TrainingEngine$Result {
 - TrainedModel model
 - List<Double> losses
 - double accuracy
@@ -595,7 +616,7 @@ class mlearning.data_access.IrisDatasetGateway {
 }
 
 
-class mlearning.data_access.NeuralNetworkTrainer {
+class mlearning.use_case.train.NeuralNetworkTrainer {
 - {static} int HELD_OUT_DIVISOR
 - {static} int SHUFFLE_SEED
 - {static} int INITIALIZATION_SEED
@@ -609,7 +630,7 @@ class mlearning.data_access.NeuralNetworkTrainer {
 }
 
 
-class mlearning.data_access.NeuralNetworkTrainer$Split {
+class mlearning.use_case.train.NeuralNetworkTrainer$Split {
 - List<Integer> training
 - List<Integer> testing
 + List<Integer> training()
@@ -617,7 +638,7 @@ class mlearning.data_access.NeuralNetworkTrainer$Split {
 }
 
 
-class mlearning.data_access.NeuralNetworkTrainer$DenseNetwork {
+class mlearning.use_case.train.NeuralNetworkTrainer$DenseNetwork {
 - List<Layer> layers
 - double[][][] weights
 - double[][] biases
@@ -769,16 +790,24 @@ mlearning.views.TrainingPanel +.. mlearning.views.TrainingPanel$TrainingHistory
 mlearning.views.JTabbedPane <|-- mlearning.views.TrainingPanel$TrainingHistory
 mlearning.use_case.prepare.PrepareDataset <|.. mlearning.use_case.prepare.PrepareDatasetInteractor
 javax.swing.JPanel <|-- mlearning.views.LossChart
-mlearning.use_case.TrainingEngine +.. mlearning.use_case.TrainingEngine$Result
+mlearning.use_case.train.TrainingEngine +.. mlearning.use_case.train.TrainingEngine$Result
+mlearning.use_case.train.TrainNetworkInteractor --> mlearning.use_case.train.TrainingEngine
+mlearning.interface_adapter.LearningController ..> mlearning.interface_adapter.TrainingPresenter
+mlearning.use_case.OutputBoundary <|.. mlearning.interface_adapter.TrainingPresenter
+mlearning.interface_adapter.TrainingPresenter --> mlearning.interface_adapter.LearningViewModel
+mlearning.interface_adapter.LearningViewModel +.. mlearning.interface_adapter.LearningViewModel$TrainingResult
+mlearning.views.TrainingPanel +.. mlearning.views.TrainingPanel$Settings
+mlearning.use_case.prepare.PrepareDatasetInteractor ..> mlearning.use_case.prepare.DatasetSummary
+mlearning.use_case.experiment.ExperimentInteractor ..> mlearning.use_case.prepare.DatasetSummary
 mlearning.use_case.build.BuildNetwork +.. mlearning.use_case.build.BuildNetwork$LayerData
 mlearning.use_case.build.BuildNetwork +.. mlearning.use_case.build.BuildNetwork$Input
 mlearning.use_case.build.BuildNetwork +.. mlearning.use_case.build.BuildNetwork$Output
 mlearning.entities.Dataset +.. mlearning.entities.Dataset$Selection
 mlearning.use_case.DatasetGateway <|.. mlearning.data_access.IrisDatasetGateway
-mlearning.use_case.TrainingEngine <|.. mlearning.data_access.NeuralNetworkTrainer
-mlearning.data_access.NeuralNetworkTrainer +.. mlearning.data_access.NeuralNetworkTrainer$Split
-mlearning.data_access.NeuralNetworkTrainer +.. mlearning.data_access.NeuralNetworkTrainer$DenseNetwork
-mlearning.data_access.TrainedModel <|.. mlearning.data_access.NeuralNetworkTrainer$DenseNetwork
+mlearning.use_case.train.TrainingEngine <|.. mlearning.use_case.train.NeuralNetworkTrainer
+mlearning.use_case.train.NeuralNetworkTrainer +.. mlearning.use_case.train.NeuralNetworkTrainer$Split
+mlearning.use_case.train.NeuralNetworkTrainer +.. mlearning.use_case.train.NeuralNetworkTrainer$DenseNetwork
+mlearning.entities.TrainedModel <|.. mlearning.use_case.train.NeuralNetworkTrainer$DenseNetwork
 mlearning.use_case.build.BuildNetwork <|.. mlearning.use_case.build.BuildNetworkInteractor
 javax.swing.JPanel <|-- mlearning.views.LearningPanel
 mlearning.views.LearningPanel +.. mlearning.views.LearningPanel$ExperimentActions
