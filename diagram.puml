@@ -1,0 +1,788 @@
+@startuml
+class mlearning.use_case.train.TrainNetworkInteractor {
+- LearningProject project
+- TrainingEngine engine
++ void execute(Input,OutputBoundary<Output>)
+- Run beginRun(Input)
+- TrainingEngine.Result train(Run)
+}
+
+
+class mlearning.use_case.train.TrainNetworkInteractor$Run {
+- Dataset dataset
+- ModelDefinition definition
+- TrainingSettings settings
++ Dataset dataset()
++ TrainingSettings settings()
++ ModelDefinition definition()
+}
+
+
+interface mlearning.use_case.train.TrainNetwork {
+~ void execute(Input,OutputBoundary<Output>)
+}
+
+class mlearning.use_case.train.TrainNetwork$Input {
+- int epochs
+- double learningRate
++ double learningRate()
++ int epochs()
+}
+
+
+class mlearning.use_case.train.TrainNetwork$Output {
+- List<Double> losses
+- double accuracy
+- int trainingCount
+- int testCount
+- int splitSeed
++ double accuracy()
++ int splitSeed()
++ int trainingCount()
++ int testCount()
++ List<Double> losses()
+}
+
+
+class mlearning.use_case.experiment.ExperimentInteractor {
+- LearningProject project
+- DatasetGateway datasets
+- ExperimentStore store
++ void save(SaveInput,OutputBoundary<String>)
++ void reopen(String,OutputBoundary<Reopened>)
+- {static} Reopened describe(Dataset.Selection,Dataset,ModelDefinition,TrainingSettings)
+- {static} BuildNetwork.LayerData layerData(Layer)
+}
+
+
+class mlearning.views.DatasetPanel {
+- {static} List<String> SOURCE_KEYS
+- {static} List<String> FEATURE_NAMES
+- {static} int PANEL_HORIZONTAL_GAP
+- {static} int PANEL_VERTICAL_GAP
+- {static} int SOURCE_HEIGHT
+- {static} int SECTION_GAP
+- {static} int TARGET_GAP
+- {static} Dimension SAMPLE_SIZE
+- {static} int SAMPLE_COLUMN_WIDTH
+- LearningViewModel model
+- LearningController controller
+- SwingTaskRunner tasks
+- JComboBox<String> source
+- List<JCheckBox> features
+- JButton prepare
+- JTextArea description
+- JTable sample
+- PrepareDataset.Output rendered
+- boolean restoringSource
+- JPanel createInputs()
+- void addFeatureOptions(JPanel)
+- JPanel createDetails()
+~ void prepare()
+- void refresh()
+- void renderDataset(PrepareDataset.Output)
+- void restoreSelection(PrepareDataset.Input)
+}
+
+
+class mlearning.interface_adapter.LearningController {
+- PrepareDataset prepare
+- BuildNetwork build
+- TrainNetwork train
+- PredictClass predict
+- ExperimentFiles experiments
+- LearningViewModel model
+- Executor dispatcher
++ void prepare(String,List<Integer>)
++ void build()
++ void train(int,double)
++ void predict(List<Double>)
++ void saveExperiment(String,TrainNetwork.Input)
++ void reopenExperiment(String)
+}
+
+
+class mlearning.use_case.predict.PredictClassInteractor {
+- {static} double MAX_MEASUREMENT_MAGNITUDE
+- LearningProject project
++ void execute(Input,OutputBoundary<Output>)
+}
+
+
+class mlearning.data_access.JsonExperimentStore {
+- {static} int MAX_FILE_BYTES
+- JsonMapper mapper
++ void save(String,Configuration)
++ Configuration load(String)
+}
+
+
+class mlearning.interface_adapter.LearningViewModel {
++ {static} int DEFAULT_HIDDEN_NEURONS
+- {static} int PERCENT_SCALE
+- PropertyChangeSupport changes
+- PrepareDataset.Output dataset
+- List<BuildNetwork.LayerData> layers
+- TrainNetwork.Output training
+- PredictClass.Output prediction
+- ExperimentFiles.Reopened reopened
+- boolean busy
+- boolean datasetDirty
+- boolean applied
+- String status
+- String error
+- String networkSummary
++ void addListener(PropertyChangeListener)
+- void changed()
++ PrepareDataset.Output dataset()
++ List<BuildNetwork.LayerData> layers()
++ TrainNetwork.Output training()
++ PredictClass.Output prediction()
++ ExperimentFiles.Reopened reopened()
++ boolean busy()
++ String status()
++ String error()
++ String networkSummary()
++ boolean canEditNetwork()
++ boolean canTrain()
++ boolean canPredict()
++ void beginTask(String)
++ void endTask()
++ void fail(String)
++ void datasetPrepared(PrepareDataset.Output)
++ void datasetSelectionChanged()
++ void replaceLayers(List<BuildNetwork.LayerData>)
++ void networkSubmitted()
++ void networkApplied(BuildNetwork.Output)
+- void applyNetwork(BuildNetwork.Output)
++ void experimentSaved(String)
++ void experimentReopened(ExperimentFiles.Reopened)
++ void trainingStarted()
++ void trainingCompleted(TrainNetwork.Output)
++ void predictionCompleted(PredictClass.Output)
+- void invalidateTraining()
+}
+
+
+interface mlearning.use_case.experiment.ExperimentFiles {
+~ void save(SaveInput,OutputBoundary<String>)
+~ void reopen(String,OutputBoundary<Reopened>)
+}
+
+class mlearning.use_case.experiment.ExperimentFiles$SaveInput {
+- String file
+- TrainNetwork.Input settings
++ String file()
++ TrainNetwork.Input settings()
+}
+
+
+class mlearning.use_case.experiment.ExperimentFiles$Reopened {
+- PrepareDataset.Input selection
+- PrepareDataset.Output dataset
+- List<BuildNetwork.LayerData> layers
+- BuildNetwork.Output network
+- TrainNetwork.Input settings
++ PrepareDataset.Output dataset()
++ BuildNetwork.Output network()
++ List<BuildNetwork.LayerData> layers()
++ PrepareDataset.Input selection()
++ TrainNetwork.Input settings()
+}
+
+
+class mlearning.entities.Layer {
+- Type type
+- int neurons
+- Activation activation
+- {static} int MAX_NEURONS
++  INPUT
++  DENSE
++  OUTPUT
++  NONE
++  TANH
++  RELU
++  SOFTMAX
+- {static} boolean supportsActivation(Type,Activation)
++ Activation activation()
++ int neurons()
++ Type type()
+}
+
+
+enum mlearning.entities.Type {
++  INPUT
++  DENSE
++  OUTPUT
+}
+
+enum mlearning.entities.Activation {
++  NONE
++  TANH
++  RELU
++  SOFTMAX
+}
+
+class mlearning.entities.TrainingSettings {
+- int epochs
+- double learningRate
++ {static} int SPLIT_SEED
+- {static} int MAX_EPOCHS
+- {static} double MIN_RATE
+- {static} double MAX_RATE
++ double learningRate()
++ int epochs()
+}
+
+
+class mlearning.views.PredictionPanel {
+- {static} int HORIZONTAL_GAP
+- {static} int SECTION_GAP
+- {static} int PADDING
+- {static} int PERCENT_SCALE
+- LearningViewModel model
+- JPanel fields
+- List<JSpinner> inputs
+- JButton predict
+- JTextArea result
+- PrepareDataset.Output rendered
+- void predict(LearningController,SwingTaskRunner)
+- void refresh()
+}
+
+
+interface mlearning.use_case.DatasetGateway {
+~ Dataset load(String)
+}
+
+class mlearning.use_case.DatasetGateway$AccessException {
+}
+class mlearning.app.Main {
+- {static} Dimension MINIMUM_WINDOW
+- {static} Dimension INITIAL_WINDOW
++ {static} void main(String[])
+- {static} void openWindow()
++ {static} LearningPanel createPanel()
+}
+
+
+interface mlearning.use_case.experiment.ExperimentStore {
+~ void save(String,Configuration)
+~ Configuration load(String)
+}
+
+class mlearning.use_case.experiment.ExperimentStore$Configuration {
+- Dataset.Selection dataset
+- List<Layer> layers
+- TrainingSettings settings
++ TrainingSettings settings()
++ List<Layer> layers()
++ Dataset.Selection dataset()
+}
+
+
+class mlearning.use_case.experiment.ExperimentStore$AccessException {
+}
+class mlearning.views.NetworkPanel {
+- {static} int HORIZONTAL_GAP
+- {static} int VERTICAL_GAP
+- {static} int CONTROL_GAP
+- {static} int MAX_BLOCKS
+- LearningViewModel model
+- NetworkLayerList list
+- List<JButton> addButtons
+- JButton up
+- JButton down
+- JButton remove
+- JButton apply
+- JSpinner neurons
+- JComboBox<String> activation
+- JTextArea summary
+- boolean updating
+- JPanel createPalette()
+- JPanel createFooter(LearningController,SwingTaskRunner)
+- JPanel createMoveControls()
+- JPanel createHiddenControls()
+- void addPaletteButton(JPanel,String,String,int)
+- int defaultInsertIndex(String)
+- void addLayer(String,int)
+- LayerData defaultLayer(String)
+- void moveLayer(int,int)
+- void removeSelectedLayer()
+- void replaceAndSelect(List<LayerData>,int)
+- boolean commitNeurons()
+- void updateHidden()
+- boolean isHidden(int)
+- void refresh()
+- void refreshInspector()
+}
+
+
+class mlearning.views.NetworkPanel$NetworkLayerList {
+~ {static} String INPUT
+~ {static} String DENSE
+~ {static} String OUTPUT
+- {static} List<String> BLOCK_TYPES
+- {static} int ROW_HEIGHT
+- {static} String ADD
+- {static} String MOVE
+- {static} String SEPARATOR
+- DefaultListModel<LayerData> rows
+- LearningViewModel model
+- BiConsumer<String,Integer> addLayer
+- BiConsumer<Integer,Integer> moveLayer
+~ void showLayers(List<LayerData>)
+~ {static} void enablePaletteDrag(JButton,String)
+- boolean applyDrop(String[],int)
+}
+
+
+class mlearning.views.NetworkPanel$NetworkLayerList$BlockTransferHandler {
++ int getSourceActions(JComponent)
+# Transferable createTransferable(JComponent)
++ boolean canImport(TransferSupport)
++ boolean importData(TransferSupport)
+}
+
+class mlearning.views.NetworkPanel$NetworkLayerList$LayerRenderer {
+- {static} int TEXT_ROWS
+- {static} int TEXT_GAP
+- {static} float TITLE_SIZE
+- {static} Color SELECTED_COLOR
+- {static} Color INPUT_COLOR
+- {static} Color DENSE_COLOR
+- {static} Color OUTPUT_COLOR
+- {static} Border CELL_PADDING
+- {static} Border SELECTED_BORDER
+- {static} Border DEFAULT_BORDER
+- JLabel title
+- JLabel settings
+- JLabel connection
++ Component getListCellRendererComponent(JList<? extends LayerData>,LayerData,int,boolean,boolean)
+- {static} String layerTitle(String)
+- {static} Color layerColor(String)
+}
+
+
+interface mlearning.use_case.prepare.PrepareDataset {
+~ void execute(Input,OutputBoundary<Output>)
+}
+
+class mlearning.use_case.prepare.PrepareDataset$Input {
+- String source
+- List<Integer> features
++ String source()
++ List<Integer> features()
+}
+
+
+class mlearning.use_case.prepare.PrepareDataset$Row {
+- List<Double> values
+- String label
++ String label()
++ List<Double> values()
+}
+
+
+class mlearning.use_case.prepare.PrepareDataset$Output {
+- String name
+- String source
+- List<String> features
+- List<String> classes
+- int count
+- List<Row> sample
++ {static} Output from(Dataset)
++ int count()
++ List<String> classes()
++ String source()
++ List<Row> sample()
++ List<String> features()
++ String name()
+}
+
+
+class mlearning.entities.ModelDefinition {
+- List<Layer> layers
+- int inputSize
+- int outputSize
++ {static} int MAX_LAYERS
+- {static} void validateLayerCount(List<Layer>)
++ int parameterCount()
++ List<Layer> layers()
++ int inputSize()
++ int outputSize()
+}
+
+
+class mlearning.interface_adapter.CallbackPresenter {
+- Consumer<T> success
+- Consumer<String> failure
+- Executor dispatcher
++ void present(T)
++ void fail(String)
+}
+
+
+class mlearning.views.TrainingPanel {
+- {static} int HORIZONTAL_GAP
+- {static} int PANEL_PADDING
+- {static} int SECTION_GAP
+- {static} int RESULT_GAP
+- {static} float RESULT_FONT_SIZE
+- {static} int PERCENT_SCALE
+- LearningViewModel model
+- JSpinner epochs
+- JSpinner rate
+- JButton train
+- JLabel accuracy
+- JLabel loss
+- JTextArea details
+- TrainingHistory history
+- TrainNetwork.Output rendered
+- ExperimentFiles.Reopened renderedExperiment
+- JPanel createControls()
+- JPanel createSettingsFields()
+- void startTraining(LearningController,SwingTaskRunner)
+~ TrainNetwork.Input readSettings()
+- void refresh()
+- void showResult(TrainNetwork.Output)
+- {static} void setSpinnerValue(JSpinner,Number)
+}
+
+
+class mlearning.views.TrainingPanel$TrainingHistory {
+- LossChart chart
+- JTable table
+~ void showLosses(List<Double>)
+}
+
+
+class mlearning.use_case.prepare.PrepareDatasetInteractor {
+- LearningProject project
+- DatasetGateway gateway
++ void execute(Input,OutputBoundary<Output>)
+}
+
+
+class mlearning.views.LossChart {
+- {static} Dimension CHART_SIZE
+- {static} Color GRID_COLOR
+- {static} Color CURVE_COLOR
+- {static} BasicStroke CURVE_STROKE
+- {static} int LEFT_MARGIN
+- {static} int RIGHT_MARGIN
+- {static} int TOP_MARGIN
+- {static} int BOTTOM_MARGIN
+- {static} int GRID_STEPS
+- {static} int LOSS_LABEL_X
+- {static} int LOSS_LABEL_OFFSET
+- {static} int ZERO_LABEL_X
+- {static} int EPOCH_LABEL_OFFSET
+- {static} int FINAL_LABEL_WIDTH
+- {static} int SINGLE_POINT_RADIUS
+- {static} double MINIMUM_Y_SCALE
+- List<Double> losses
+~ void setLosses(List<Double>)
+# void paintComponent(Graphics)
+- void paintLosses(Graphics2D)
+- void paintGrid(Graphics2D,int,int,double)
+- void paintCurve(Graphics2D,int,int,double)
+- {static} double yAt(double,int,double)
+}
+
+
+interface mlearning.use_case.TrainingEngine {
+~ Result train(Dataset,ModelDefinition,TrainingSettings)
+}
+
+class mlearning.use_case.TrainingEngine$Result {
+- TrainedModel model
+- List<Double> losses
+- double accuracy
+- int trainingCount
+- int testCount
++ TrainedModel model()
++ double accuracy()
++ int trainingCount()
++ int testCount()
++ List<Double> losses()
+}
+
+
+interface mlearning.use_case.build.BuildNetwork {
+~ void execute(Input,OutputBoundary<Output>)
+}
+
+class mlearning.use_case.build.BuildNetwork$LayerData {
+- String type
+- int neurons
+- String activation
++ String type()
++ String activation()
++ int neurons()
+}
+
+
+class mlearning.use_case.build.BuildNetwork$Input {
+- List<LayerData> layers
++ List<LayerData> layers()
+}
+
+
+class mlearning.use_case.build.BuildNetwork$Output {
+- int layerCount
+- int parameters
++ int layerCount()
++ int parameters()
+}
+
+
+class mlearning.entities.Dataset {
+- {static} int MINIMUM_ROWS
+- String name
+- String source
+- List<String> features
+- List<String> classes
+- double[][] inputs
+- int[] targets
+- {static} void validateShape(List<String>,List<String>,double[][],int[])
++ Dataset selectFeatures(List<Integer>)
+- void validateSelection(List<Integer>)
++ String name()
++ String source()
++ List<String> features()
++ List<String> classes()
++ int size()
++ double[] input(int)
++ int target(int)
+}
+
+
+class mlearning.entities.Dataset$Selection {
+- String source
+- List<Integer> features
++ String source()
++ List<Integer> features()
+}
+
+
+class mlearning.views.SwingAppearance {
+- {static} List<String> FONT_COMPONENTS
++ {static} void install()
+}
+
+
+class mlearning.data_access.IrisDatasetGateway {
+- {static} URI METADATA
+- {static} URI DOWNLOAD
+- {static} List<String> FEATURES
+- {static} List<String> LABELS
+- {static} Duration CONNECT_TIMEOUT
+- {static} Duration REQUEST_TIMEOUT
+- {static} int HTTP_OK
+- {static} int MAX_RESPONSE_BYTES
+- {static} int EXAMPLE_COUNT
+- {static} int CLASS_COUNT
+- HttpClient client
++ Dataset load(String)
+- Dataset loadBundled()
+- Dataset loadOpenMl()
+- String fetch(URI)
+~ {static} Dataset parse(String,String,boolean)
+- {static} double[] measurements(String[])
+- {static} int targetIndex(String)
+- {static} void validateCounts(List<Integer>)
+}
+
+
+class mlearning.data_access.NeuralNetworkTrainer {
+- {static} int HELD_OUT_DIVISOR
+- {static} int SHUFFLE_SEED
+- {static} int INITIALIZATION_SEED
+- {static} double MINIMUM_PROBABILITY
+- {static} double MINIMUM_DEVIATION
++ Result train(Dataset,ModelDefinition,TrainingSettings)
+- {static} Split stratifiedSplit(Dataset)
+- {static} List<Double> trainEpochs(Dataset,TrainingSettings,DenseNetwork,List<Integer>)
+- {static} double meanTrainingLoss(Dataset,DenseNetwork,List<Integer>)
+- {static} double evaluate(Dataset,DenseNetwork,List<Integer>)
+}
+
+
+class mlearning.data_access.NeuralNetworkTrainer$Split {
+- List<Integer> training
+- List<Integer> testing
++ List<Integer> training()
++ List<Integer> testing()
+}
+
+
+class mlearning.data_access.NeuralNetworkTrainer$DenseNetwork {
+- List<Layer> layers
+- double[][][] weights
+- double[][] biases
+- double[] mean
+- double[] deviation
+- double[][] forward(double[])
+- double[] activateLayer(int,double[])
+- {static} void softmax(double[])
++ double[] predict(double[])
+- void learn(double[],int,double)
+- {static} double derivative(Layer.Activation,double)
+}
+
+
+interface mlearning.entities.TrainedModel {
+~ double[] predict(double[])
+}
+
+class mlearning.use_case.build.BuildNetworkInteractor {
+- LearningProject project
++ void execute(Input,OutputBoundary<Output>)
+}
+
+
+class mlearning.views.LearningPanel {
+- {static} int WORKSPACE_GAP
+- {static} int OUTER_PADDING
+- {static} float TITLE_FONT_SIZE
+- {static} Color TITLE_COLOR
+- {static} Color STATUS_COLOR
+- {static} Color ERROR_COLOR
+- {static} Dimension DATASET_MINIMUM
+- {static} Dimension DATASET_PREFERRED
+- {static} Dimension NETWORK_MINIMUM
+- {static} Dimension NETWORK_PREFERRED
+- {static} Dimension WORKFLOW_MINIMUM
+- {static} Dimension WORKFLOW_PREFERRED
+- {static} Dimension PROGRESS_SIZE
+- {static} double DATASET_RESIZE_WEIGHT
+- {static} double NETWORK_RESIZE_WEIGHT
+- DatasetPanel dataset
+- {static} JPanel createHeader(JPanel)
+- JSplitPane createColumns(NetworkPanel,JTabbedPane)
+- {static} JPanel createFooter(LearningViewModel)
+- {static} void refreshStatus(LearningViewModel,JTextArea,JProgressBar)
++ void start()
+}
+
+
+class mlearning.views.LearningPanel$ExperimentActions {
+- JButton save
+- JButton reopen
+- Component owner
+- LearningController controller
+- SwingTaskRunner tasks
+- TrainingPanel training
+- BiFunction<Component,Boolean,String> chooseFile
+- void refresh(LearningViewModel)
+- void saveExperiment()
+- void reopenExperiment()
+~ {static} String chooseFile(Component,boolean)
+- {static} boolean confirmReplacement(Component)
+}
+
+
+interface mlearning.use_case.OutputBoundary {
+~ void present(T)
+~ void fail(String)
+}
+
+class mlearning.views.SwingTaskRunner {
+- LearningViewModel model
++ void run(String,Runnable)
+- void startTask(String,Runnable)
+}
+
+
+class mlearning.entities.LearningProject {
+- Dataset dataset
+- Dataset.Selection datasetSelection
+- ModelDefinition definition
+- TrainedModel trainedModel
+- boolean training
++ void requireIdle()
++ Dataset dataset()
++ Dataset.Selection datasetSelection()
++ ModelDefinition definition()
++ TrainedModel trainedModel()
++ void selectDataset(Dataset,Dataset.Selection)
++ void clearDefinition()
++ void define(ModelDefinition)
++ void beginTraining()
++ void finishTraining(TrainedModel)
+}
+
+
+interface mlearning.use_case.predict.PredictClass {
+~ void execute(Input,OutputBoundary<Output>)
+}
+
+class mlearning.use_case.predict.PredictClass$Input {
+- List<Double> values
++ List<Double> values()
+}
+
+
+class mlearning.use_case.predict.PredictClass$Output {
+- String label
+- List<String> classes
+- List<Double> probabilities
++ List<String> classes()
++ String label()
++ List<Double> probabilities()
+}
+
+
+
+
+mlearning.use_case.train.TrainNetwork <|.. mlearning.use_case.train.TrainNetworkInteractor
+mlearning.use_case.train.TrainNetworkInteractor +.. mlearning.use_case.train.TrainNetworkInteractor$Run
+mlearning.use_case.train.TrainNetwork +.. mlearning.use_case.train.TrainNetwork$Input
+mlearning.use_case.train.TrainNetwork +.. mlearning.use_case.train.TrainNetwork$Output
+mlearning.use_case.experiment.ExperimentFiles <|.. mlearning.use_case.experiment.ExperimentInteractor
+javax.swing.JPanel <|-- mlearning.views.DatasetPanel
+mlearning.use_case.predict.PredictClass <|.. mlearning.use_case.predict.PredictClassInteractor
+mlearning.use_case.experiment.ExperimentStore <|.. mlearning.data_access.JsonExperimentStore
+mlearning.use_case.experiment.ExperimentFiles +.. mlearning.use_case.experiment.ExperimentFiles$SaveInput
+mlearning.use_case.experiment.ExperimentFiles +.. mlearning.use_case.experiment.ExperimentFiles$Reopened
+javax.swing.JPanel <|-- mlearning.views.PredictionPanel
+mlearning.use_case.DatasetGateway +.. mlearning.use_case.DatasetGateway$AccessException
+mlearning.use_case.RuntimeException <|-- mlearning.use_case.DatasetGateway$AccessException
+mlearning.use_case.experiment.ExperimentStore +.. mlearning.use_case.experiment.ExperimentStore$Configuration
+mlearning.use_case.experiment.ExperimentStore +.. mlearning.use_case.experiment.ExperimentStore$AccessException
+mlearning.use_case.experiment.RuntimeException <|-- mlearning.use_case.experiment.ExperimentStore$AccessException
+javax.swing.JPanel <|-- mlearning.views.NetworkPanel
+mlearning.views.NetworkPanel +.. mlearning.views.NetworkPanel$NetworkLayerList
+mlearning.views.JList <|-- mlearning.views.NetworkPanel$NetworkLayerList
+mlearning.views.NetworkPanel$NetworkLayerList +.. mlearning.views.NetworkPanel$NetworkLayerList$BlockTransferHandler
+mlearning.views.TransferHandler <|-- mlearning.views.NetworkPanel$NetworkLayerList$BlockTransferHandler
+mlearning.views.NetworkPanel$NetworkLayerList +.. mlearning.views.NetworkPanel$NetworkLayerList$LayerRenderer
+mlearning.views.ListCellRenderer <|.. mlearning.views.NetworkPanel$NetworkLayerList$LayerRenderer
+mlearning.views.JPanel <|-- mlearning.views.NetworkPanel$NetworkLayerList$LayerRenderer
+mlearning.use_case.prepare.PrepareDataset +.. mlearning.use_case.prepare.PrepareDataset$Input
+mlearning.use_case.prepare.PrepareDataset +.. mlearning.use_case.prepare.PrepareDataset$Row
+mlearning.use_case.prepare.PrepareDataset +.. mlearning.use_case.prepare.PrepareDataset$Output
+mlearning.use_case.OutputBoundary <|.. mlearning.interface_adapter.CallbackPresenter
+javax.swing.JPanel <|-- mlearning.views.TrainingPanel
+mlearning.views.TrainingPanel +.. mlearning.views.TrainingPanel$TrainingHistory
+mlearning.views.JTabbedPane <|-- mlearning.views.TrainingPanel$TrainingHistory
+mlearning.use_case.prepare.PrepareDataset <|.. mlearning.use_case.prepare.PrepareDatasetInteractor
+javax.swing.JPanel <|-- mlearning.views.LossChart
+mlearning.use_case.TrainingEngine +.. mlearning.use_case.TrainingEngine$Result
+mlearning.use_case.build.BuildNetwork +.. mlearning.use_case.build.BuildNetwork$LayerData
+mlearning.use_case.build.BuildNetwork +.. mlearning.use_case.build.BuildNetwork$Input
+mlearning.use_case.build.BuildNetwork +.. mlearning.use_case.build.BuildNetwork$Output
+mlearning.entities.Dataset +.. mlearning.entities.Dataset$Selection
+mlearning.use_case.DatasetGateway <|.. mlearning.data_access.IrisDatasetGateway
+mlearning.use_case.TrainingEngine <|.. mlearning.data_access.NeuralNetworkTrainer
+mlearning.data_access.NeuralNetworkTrainer +.. mlearning.data_access.NeuralNetworkTrainer$Split
+mlearning.data_access.NeuralNetworkTrainer +.. mlearning.data_access.NeuralNetworkTrainer$DenseNetwork
+mlearning.data_access.TrainedModel <|.. mlearning.data_access.NeuralNetworkTrainer$DenseNetwork
+mlearning.use_case.build.BuildNetwork <|.. mlearning.use_case.build.BuildNetworkInteractor
+javax.swing.JPanel <|-- mlearning.views.LearningPanel
+mlearning.views.LearningPanel +.. mlearning.views.LearningPanel$ExperimentActions
+mlearning.views.JPanel <|-- mlearning.views.LearningPanel$ExperimentActions
+mlearning.use_case.predict.PredictClass +.. mlearning.use_case.predict.PredictClass$Input
+mlearning.use_case.predict.PredictClass +.. mlearning.use_case.predict.PredictClass$Output
+@enduml
