@@ -41,6 +41,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.TransferHandler;
 import javax.swing.border.Border;
 
+import mlearning.entities.ModelDefinition;
 import mlearning.interface_adapter.LearningController;
 import mlearning.interface_adapter.LearningViewModel;
 import mlearning.use_case.build.BuildNetwork.LayerData;
@@ -50,7 +51,6 @@ final class NetworkPanel extends JPanel {
     private static final int HORIZONTAL_GAP = 8;
     private static final int VERTICAL_GAP = 10;
     private static final int CONTROL_GAP = 12;
-    private static final int MAX_BLOCKS = 5;
 
     private final LearningViewModel model;
     private final NetworkLayerList list;
@@ -186,8 +186,9 @@ final class NetworkPanel extends JPanel {
 
     private void addLayer(String type, int index) {
         if (model.canEditNetwork()) {
-            if (model.layers().size() >= MAX_BLOCKS) {
-                model.fail("This playground supports at most five blocks. Remove one first.");
+            if (model.layers().size() >= ModelDefinition.MAX_LAYERS) {
+                model.fail("This playground supports at most " + ModelDefinition.MAX_LAYERS
+                        + " blocks. Remove one first.");
             }
             else {
                 final List<LayerData> draft = new ArrayList<>(model.layers());

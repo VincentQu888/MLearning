@@ -1,4 +1,4 @@
-package mlearning.data_access;
+package mlearning.use_case.train;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -8,11 +8,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import mlearning.data_access.IrisDatasetGateway;
 import mlearning.entities.Dataset;
 import mlearning.entities.Layer;
 import mlearning.entities.ModelDefinition;
 import mlearning.entities.TrainingSettings;
-import mlearning.use_case.TrainingEngine;
 
 class NeuralNetworkTrainerTest {
     @Test

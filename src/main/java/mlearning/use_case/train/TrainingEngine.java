@@ -1,4 +1,4 @@
-package mlearning.use_case;
+package mlearning.use_case.train;
 
 import java.util.List;
 

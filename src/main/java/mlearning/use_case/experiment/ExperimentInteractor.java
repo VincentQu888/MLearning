@@ -8,6 +8,7 @@ import mlearning.entities.TrainingSettings;
 import mlearning.use_case.DatasetGateway;
 import mlearning.use_case.OutputBoundary;
 import mlearning.use_case.build.BuildNetwork;
+import mlearning.use_case.prepare.DatasetSummary;
 import mlearning.use_case.prepare.PrepareDataset;
 import mlearning.use_case.train.TrainNetwork;
 
@@ -94,7 +95,7 @@ public final class ExperimentInteractor implements ExperimentFiles {
             TrainingSettings settings) {
         return new Reopened(
                 new PrepareDataset.Input(selection.source(), selection.features()),
-                PrepareDataset.Output.from(dataset),
+                DatasetSummary.from(dataset),
                 definition.layers().stream().map(ExperimentInteractor::layerData).toList(),
                 new BuildNetwork.Output(definition.layers().size(), definition.parameterCount()),
                 new TrainNetwork.Input(settings.epochs(), settings.learningRate()));

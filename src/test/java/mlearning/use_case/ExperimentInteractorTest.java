@@ -54,7 +54,10 @@ class ExperimentInteractorTest {
         final Capture<ExperimentFiles.Reopened> reopened = new Capture<>();
         new ExperimentInteractor(fresh, source -> dataset(), store).reopen("workspace", reopened);
         assertNull(reopened.error());
-        assertEquals(List.of("x", "y"), reopened.result().dataset().features());
+        final var restoredDataset = reopened.result().dataset();
+        assertEquals(List.of("x", "y"), restoredDataset.features());
+        assertEquals(restoredDataset.classes(),
+                restoredDataset.sample().stream().map(row -> row.label()).toList());
         assertEquals(active.definition(), fresh.definition());
         assertEquals(new TrainNetwork.Input(15, 0.02), reopened.result().settings());
         assertThrows(IllegalStateException.class, fresh::trainedModel);

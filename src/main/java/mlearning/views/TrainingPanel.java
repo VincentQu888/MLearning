@@ -7,7 +7,6 @@ import java.awt.GridLayout;
 import java.awt.event.KeyEvent;
 import java.text.ParseException;
 import java.util.List;
-import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -27,8 +26,8 @@ import javax.swing.table.DefaultTableModel;
 
 import mlearning.interface_adapter.LearningController;
 import mlearning.interface_adapter.LearningViewModel;
+import mlearning.interface_adapter.LearningViewModel.TrainingResult;
 import mlearning.use_case.experiment.ExperimentFiles;
-import mlearning.use_case.train.TrainNetwork;
 
 /** Training controls and results. Numerical learning is delegated through the controller. */
 final class TrainingPanel extends JPanel {
@@ -37,7 +36,6 @@ final class TrainingPanel extends JPanel {
     private static final int SECTION_GAP = 10;
     private static final int RESULT_GAP = 18;
     private static final float RESULT_FONT_SIZE = 18f;
-    private static final int PERCENT_SCALE = 100;
 
     private final LearningViewModel model;
     private final JSpinner epochs = new JSpinner(new SpinnerNumberModel(250, 1, 1000, 1));
@@ -47,7 +45,7 @@ final class TrainingPanel extends JPanel {
     private final JLabel loss = new JLabel("Final training loss: --");
     private final JTextArea details = new JTextArea(4, 25);
     private final TrainingHistory history = new TrainingHistory();
-    private TrainNetwork.Output rendered;
+    private TrainingResult rendered;
     private ExperimentFiles.Reopened renderedExperiment;
 
     TrainingPanel(LearningViewModel model, LearningController controller, SwingTaskRunner tasks) {
@@ -107,19 +105,19 @@ final class TrainingPanel extends JPanel {
     }
 
     private void startTraining(LearningController controller, SwingTaskRunner tasks) {
-        final TrainNetwork.Input settings = readSettings();
+        final Settings settings = readSettings();
         if (settings != null) {
             tasks.run("Training in Java... Results appear when the run completes.",
                     () -> controller.train(settings.epochs(), settings.learningRate()));
         }
     }
 
-    TrainNetwork.Input readSettings() {
-        TrainNetwork.Input settings = null;
+    Settings readSettings() {
+        Settings settings = null;
         try {
             epochs.commitEdit();
             rate.commitEdit();
-            settings = new TrainNetwork.Input(((Number) epochs.getValue()).intValue(),
+            settings = new Settings(((Number) epochs.getValue()).intValue(),
                     ((Number) rate.getValue()).doubleValue());
         }
         catch (ParseException exception) {
@@ -142,36 +140,36 @@ final class TrainingPanel extends JPanel {
             spinner.setEnabled(enabled);
             ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setEnabled(enabled);
         }
-        final TrainNetwork.Output result = model.training();
+        final TrainingResult result = model.training();
         if (result != rendered || result == null) {
             rendered = result;
             showResult(result);
         }
     }
 
-    private void showResult(TrainNetwork.Output result) {
+    private void showResult(TrainingResult result) {
         if (result == null) {
             accuracy.setText("-- held-out accuracy");
             loss.setText("Final training loss: --");
             details.setText("80% training / 20% held out. Split seed: 207.\n"
                     + "An epoch is one pass through the training data.\n"
                     + "Apply a network, then train to see results.");
-            history.showLosses(List.of());
+            history.showLosses(List.of(), List.of());
         }
         else {
-            accuracy.setText(String.format(Locale.ROOT, "%.1f%% held-out accuracy", result.accuracy() * PERCENT_SCALE));
-            loss.setText(String.format(Locale.ROOT, "Final training loss: %.4f",
-                    result.losses().get(result.losses().size() - 1)));
-            details.setText(result.trainingCount() + " training / " + result.testCount() + " held-out examples.\n"
-                    + result.losses().size() + " epochs / split seed " + result.splitSeed()
-                    + ".\nSmall-sample accuracy is not a guarantee.");
-            history.showLosses(result.losses());
+            accuracy.setText(result.accuracyText());
+            loss.setText(result.lossText());
+            details.setText(result.details());
+            history.showLosses(result.losses(), result.epochLossText());
         }
     }
 
     private static void setSpinnerValue(JSpinner spinner, Number value) {
         spinner.setValue(value);
         ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setValue(value);
+    }
+
+    record Settings(int epochs, double learningRate) {
     }
 
     private static final class TrainingHistory extends JTabbedPane {
@@ -186,7 +184,7 @@ final class TrainingPanel extends JPanel {
             addTab("Epoch losses", new JScrollPane(table));
         }
 
-        void showLosses(List<Double> losses) {
+        void showLosses(List<Double> losses, List<String> epochLossText) {
             chart.setLosses(losses);
             if (losses.isEmpty()) {
                 table.setModel(new DefaultTableModel());
@@ -215,7 +213,7 @@ final class TrainingPanel extends JPanel {
                     public Object getValueAt(int row, int column) {
                         return switch (column) {
                             case 0 -> row + 1;
-                            default -> String.format(Locale.ROOT, "%.6f", losses.get(row));
+                            default -> epochLossText.get(row);
                         };
                     }
                 });

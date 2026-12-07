@@ -7,7 +7,6 @@ import javax.swing.SwingUtilities;
 
 import mlearning.data_access.IrisDatasetGateway;
 import mlearning.data_access.JsonExperimentStore;
-import mlearning.data_access.NeuralNetworkTrainer;
 import mlearning.entities.LearningProject;
 import mlearning.interface_adapter.LearningController;
 import mlearning.interface_adapter.LearningViewModel;
@@ -15,6 +14,7 @@ import mlearning.use_case.build.BuildNetworkInteractor;
 import mlearning.use_case.experiment.ExperimentInteractor;
 import mlearning.use_case.predict.PredictClassInteractor;
 import mlearning.use_case.prepare.PrepareDatasetInteractor;
+import mlearning.use_case.train.NeuralNetworkTrainer;
 import mlearning.use_case.train.TrainNetworkInteractor;
 import mlearning.views.LearningPanel;
 import mlearning.views.SwingAppearance;

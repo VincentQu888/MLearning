@@ -198,7 +198,8 @@ public final class LearningPanel extends JPanel {
             if (settings != null) {
                 final String file = chooseFile.apply(owner, true);
                 if (file != null) {
-                    tasks.run("Saving experiment...", () -> controller.saveExperiment(file, settings));
+                    tasks.run("Saving experiment...",
+                            () -> controller.saveExperiment(file, settings.epochs(), settings.learningRate()));
                 }
             }
         }
