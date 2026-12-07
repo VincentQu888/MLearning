@@ -1,11 +1,22 @@
 package mlearning.usecase.predict;
 
-import mlearning.usecase.OutputBoundary;
 import java.util.List;
+
+import mlearning.usecase.OutputBoundary;
 
 /** Input boundary for US4. Inputs must follow the prepared feature order. */
 public interface PredictClass {
-    record Input(List<Double> values) { }
-    record Output(String label, List<String> classes, List<Double> probabilities) { }
+    /**
+     * Predicts a class from measurements using the active trained model.
+     *
+     * @param input measurements in feature order
+     * @param presenter receiver for the prediction or error
+     */
     void execute(Input input, OutputBoundary<Output> presenter);
+
+    record Input(List<Double> values) {
+    }
+
+    record Output(String label, List<String> classes, List<Double> probabilities) {
+    }
 }

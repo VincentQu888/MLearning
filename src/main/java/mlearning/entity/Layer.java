@@ -1,20 +1,37 @@
 package mlearning.entity;
 
 public record Layer(Type type, int neurons, Activation activation) {
-    public enum Type { INPUT, DENSE, OUTPUT }
-    public enum Activation { NONE, TANH, RELU, SOFTMAX }
+    private static final int MAX_NEURONS = 32;
 
     public Layer {
-        if (type == null || activation == null || neurons < 1 || neurons > 32) {
-            throw new IllegalArgumentException("Each layer needs a type, activation, and 1–32 neurons.");
+        if (type == null || activation == null || neurons < 1 || neurons > MAX_NEURONS) {
+            throw new IllegalArgumentException(
+                    "Each layer needs a type, activation, and 1-32 neurons.");
         }
-        boolean valid = switch (type) {
+        if (!supportsActivation(type, activation)) {
+            throw new IllegalArgumentException(
+                    "Use no activation for input, tanh/ReLU for hidden, and softmax for output.");
+        }
+    }
+
+    private static boolean supportsActivation(Type type, Activation activation) {
+        return switch (type) {
             case INPUT -> activation == Activation.NONE;
             case OUTPUT -> activation == Activation.SOFTMAX;
             case DENSE -> activation == Activation.TANH || activation == Activation.RELU;
         };
-        if (!valid) {
-            throw new IllegalArgumentException("Use no activation for input, tanh/ReLU for hidden, and softmax for output.");
-        }
+    }
+
+    public enum Type {
+        INPUT,
+        DENSE,
+        OUTPUT
+    }
+
+    public enum Activation {
+        NONE,
+        TANH,
+        RELU,
+        SOFTMAX
     }
 }
