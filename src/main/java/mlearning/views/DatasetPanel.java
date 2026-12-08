@@ -161,9 +161,7 @@ final class DatasetPanel extends JPanel {
                         + data.classes().size()
                         + " species\nSource: "
                         + data.source()
-                        + "\n\n"
-                        + "Select measurements on the left; the input block matches the selected"
-                        + " features.");
+                        + "\n\nSelect measurements to train on");
         final List<String> headers = new ArrayList<>(data.features());
         headers.add("Species");
         final Object[][] rows = new Object[data.sample().size()][];

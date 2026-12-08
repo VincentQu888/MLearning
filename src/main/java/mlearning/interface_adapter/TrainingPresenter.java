@@ -22,13 +22,12 @@ final class TrainingPresenter implements OutputBoundary<TrainNetwork.Output> {
         final String accuracy = String.format(Locale.ROOT, "%.1f%%", result.accuracy() * PERCENT_SCALE);
         final String loss = String.format(Locale.ROOT, "Final training loss: %.4f",
                 result.losses().get(result.losses().size() - 1));
-        final String details = result.trainingCount() + " training / " + result.testCount() + " held-out examples.\n"
-                + result.losses().size() + " epochs / split seed " + result.splitSeed()
-                + ".\nSmall-sample accuracy is not a guarantee.";
+        final String details = result.trainingCount() + " training / " + result.testCount() + " test examples.\n"
+                + result.losses().size() + " epochs.";
         final var display = new LearningViewModel.TrainingResult(
-                accuracy + " held-out accuracy", loss, details, result.losses(),
+                accuracy + " accuracy", loss, details, result.losses(),
                 result.losses().stream().map(value -> String.format(Locale.ROOT, "%.6f", value)).toList());
-        final String status = "Training complete. Held-out accuracy: " + accuracy + ". Try a prediction.";
+        final String status = "Training complete. Accuracy: " + accuracy + ". Try a prediction.";
         dispatcher.execute(() -> model.trainingCompleted(display, status));
     }
 

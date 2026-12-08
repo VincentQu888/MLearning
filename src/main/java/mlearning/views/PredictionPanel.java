@@ -136,10 +136,7 @@ final class PredictionPanel extends JPanel {
                                 prediction.classes().get(i),
                                 prediction.probabilities().get(i) * PERCENT_SCALE));
             }
-            text.append(
-                    "\n"
-                        + "Model probabilities are not calibrated certainty. Unfamiliar examples"
-                        + " may be unreliable.");
+            text.append("\nUnfamiliar examples may be unreliable.");
             result.setText(text.toString());
         }
     }

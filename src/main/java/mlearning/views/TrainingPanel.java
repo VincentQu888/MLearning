@@ -41,7 +41,7 @@ final class TrainingPanel extends JPanel {
     private final JSpinner epochs = new JSpinner(new SpinnerNumberModel(250, 1, 1000, 1));
     private final JSpinner rate = new JSpinner(new SpinnerNumberModel(0.03, 0.001, 0.1, 0.001));
     private final JButton train = new JButton("Train model");
-    private final JLabel accuracy = new JLabel("-- held-out accuracy");
+    private final JLabel accuracy = new JLabel("-- accuracy");
     private final JLabel loss = new JLabel("Final training loss: --");
     private final JTextArea details = new JTextArea(4, 25);
     private final TrainingHistory history = new TrainingHistory();
@@ -149,9 +149,9 @@ final class TrainingPanel extends JPanel {
 
     private void showResult(TrainingResult result) {
         if (result == null) {
-            accuracy.setText("-- held-out accuracy");
+            accuracy.setText("-- accuracy");
             loss.setText("Final training loss: --");
-            details.setText("80% training / 20% held out. Split seed: 207.\n"
+            details.setText("80% training / 20% held out.\n"
                     + "An epoch is one pass through the training data.\n"
                     + "Apply a network, then train to see results.");
             history.showLosses(List.of(), List.of());
